@@ -12,6 +12,7 @@ and more than 5 CoreMark/MHz.** A change that breaks one of them needs a decisio
 | `v0.1.0` ✓ | all 12 pipeline stages in RTL | merged (2026-07-31) |
 | `v0.2.0` ✓ | the core matches Spike on every test | co-simulation, RISCOF 47/47, CoreMark, Dhrystone (2026-11-10) |
 | `v0.3.0` | frequency and area | **150 MHz** post-route, at most about 60 % LUTs, CoreMark/MHz at least about 3.2 |
+| `v0.3.1` | issue width as a parameter | same cycle counts, LUTs and Fmax as `v0.3.0` at width 2 |
 | `v0.4.0` | IPC | **more than 5 CoreMark/MHz**, more than 2.5 DMIPS/MHz, still 150 MHz |
 | `v0.5.0` | CSRs and machine-mode traps | RISCOF privileged (M-mode) tests pass, Spike match with traps and interrupts |
 | `v0.6.0` | caches and a memory bus | CoreMark against Spike with caches and a slow external memory model |
@@ -39,6 +40,25 @@ Goal: 150 MHz after place and route on the xc7a100tcsg324-1 (today 31.8 MHz afte
 6. **Vivado**: retiming, `max_fanout` on the big nets, `phys_opt_design`, several implementation strategies.
 
 Each change: full regression, CoreMark/MHz and timing before merging (decision 0007).
+
+## v0.3.1: issue width as a parameter
+
+Goal: the pipeline width becomes a parameter instead of two hand-written lanes (`…1` / `…2` ports today).
+No change in behavior at width 2. Done before `v0.4.0` so the IPC work (issue select, fetch alignment, a third
+result bus lane) is written once, for any width.
+
+1. **Lane arrays**: every pair of per-lane ports and signals becomes an array indexed by lane, and the copied
+   logic becomes `for` / `generate` loops.
+2. **Separate widths**: fetch / decode / rename / commit width apart from the number of issue ports and result
+   bus lanes.
+3. **Logic that depends on the width**: rename checks each lane against all older lanes in the group; the free
+   list hands out one register per lane; issue queue allocation and select pick one entry per lane; wakeup,
+   forwarding and the result bus arbiter compare against every lane; the ROB commits a lane only if all older
+   lanes commit; the LSQ accepts one load or store per lane; fetch and predecode handle a taken branch in the
+   middle of the group.
+4. **Check**: at width 2, CoreMark and Dhrystone give exactly the same cycle counts as `v0.3.0`, and LUTs and
+   Fmax match. Widths 1 and 3 pass the full regression in simulation (width 3 is not expected to fit or meet
+   150 MHz on the xc7a100t-1).
 
 ## v0.4.0: IPC
 
