@@ -98,6 +98,7 @@ Versions follow [Semantic Versioning](https://semver.org/); every version is lis
 | `v0.1.0` | all 12 pipeline stages in RTL (PR #6, 2026-07-31) | GitHub release |
 | `v0.2.0` | the core matches Spike on every test (co-simulation in all configurations, RISCOF RV32IM, CoreMark, Dhrystone); repository restructured | GitHub release |
 | `v0.3.0` | frequency and area: 150 MHz after place and route on the xc7a100t-1, at most about 60 % of the LUTs | tag only |
+| `v0.3.1` | issue width as a parameter, no change in behavior at width 2 | tag only |
 | `v0.4.0` | IPC: more than 5 CoreMark/MHz, still 150 MHz | tag only |
 | `v0.5.0` | CSRs and machine-mode traps (Zicsr, `ecall`, `ebreak`, `mret`, interrupts, misaligned access) | tag only |
 | `v0.6.0` | instruction and data caches with an AXI4 bus to external memory instead of ideal RAMs | tag only |
